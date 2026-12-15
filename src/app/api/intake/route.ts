@@ -3,8 +3,9 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { MODELS } from "@/data/models";
 import { intakeResponseSchema } from "@/lib/intake/schema";
 
+const apiKey = process.env.GEMINI_API_KEY || "";
 const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey,
   httpOptions: { apiVersion: "v1beta" },
 });
 
@@ -12,9 +13,42 @@ const ipHits = new Map<string, { count: number; resetAt: number }>();
 let dailyRequests = 0;
 let dayStart = Date.now();
 const MAX_DAILY_REQUESTS = 2000;
+let cachedModelId: string | null = null;
+
+async function resolveFlashModel(): Promise<string> {
+  if (cachedModelId) return cachedModelId;
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+  );
+  if (!res.ok) {
+    throw new Error(`Model list failed (${res.status}): ${await res.text()}`);
+  }
+  const data = (await res.json()) as {
+    models?: { name: string; supportedGenerationMethods?: string[] }[];
+  };
+  const valid = (data.models || []).filter((m) =>
+    m.supportedGenerationMethods?.includes("generateContent")
+  );
+  const flash =
+    valid.find((m) => m.name.includes("flash") && !m.name.includes("lite")) ||
+    valid.find((m) => m.name.includes("flash")) ||
+    valid[0];
+  if (!flash) {
+    throw new Error("No generateContent-capable Gemini model available for this API key.");
+  }
+  cachedModelId = flash.name.replace(/^models\//, "");
+  return cachedModelId;
+}
 
 export async function POST(req: Request) {
   try {
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "Server missing GEMINI_API_KEY. Please use the manual form below." },
+        { status: 500 }
+      );
+    }
+
     if (Date.now() - dayStart > 86_400_000) {
       dailyRequests = 0;
       dayStart = Date.now();
@@ -52,6 +86,7 @@ export async function POST(req: Request) {
     }
 
     dailyRequests++;
+    const modelName = await resolveFlashModel();
     const validIds = MODELS.map((m) => `${m.id} (${m.name})`).join(", ");
 
     const systemPrompt = `Extract LLM workload lines from the user's description.
@@ -60,7 +95,7 @@ Estimate reasonable token counts if not explicitly stated (e.g., short chat = 50
 List every field name you had to guess/estimate in "inferredFields" (e.g., ["inputTokens", "outputTokens", "cachedPrefixShare"]).`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
+      model: modelName,
       contents: promptText,
       config: {
         systemInstruction: systemPrompt,
@@ -77,13 +112,29 @@ List every field name you had to guess/estimate in "inferredFields" (e.g., ["inp
                   requestsPerMonth: { type: Type.NUMBER },
                   inputTokens: { type: Type.NUMBER },
                   outputTokens: { type: Type.NUMBER },
-                  task: { type: Type.STRING, enum: ["chat", "classification", "summarisation", "code", "rag", "agentic"] },
-                  quality: { type: Type.STRING, enum: ["frontier", "good_enough", "cheapest"] },
+                  task: {
+                    type: Type.STRING,
+                    enum: ["chat", "classification", "summarisation", "code", "rag", "agentic"],
+                  },
+                  quality: {
+                    type: Type.STRING,
+                    enum: ["frontier", "good_enough", "cheapest"],
+                  },
                   cachedPrefixShare: { type: Type.NUMBER },
                   batchShare: { type: Type.NUMBER },
                   inferredFields: { type: Type.ARRAY, items: { type: Type.STRING } },
                 },
-                required: ["modelId", "requestsPerMonth", "inputTokens", "outputTokens", "task", "quality", "cachedPrefixShare", "batchShare", "inferredFields"],
+                required: [
+                  "modelId",
+                  "requestsPerMonth",
+                  "inputTokens",
+                  "outputTokens",
+                  "task",
+                  "quality",
+                  "cachedPrefixShare",
+                  "batchShare",
+                  "inferredFields",
+                ],
               },
             },
           },
