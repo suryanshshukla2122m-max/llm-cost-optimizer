@@ -6,16 +6,22 @@ import { analyseWorkload } from "@/lib/engine";
 import { MODELS } from "@/data/models";
 import { money } from "@/lib/format";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req: Request) {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+      return NextResponse.json(
+        { error: "Server missing Supabase URL or Anon Key in environment variables." },
+        { status: 500 }
+      );
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
     const body = await req.json();
     const parsedLines = workloadSchema.safeParse(body.lines);
+
     if (!parsedLines.success) {
       return NextResponse.json({ error: "Invalid workload data." }, { status: 400 });
     }
@@ -41,25 +47,34 @@ export async function POST(req: Request) {
       .single();
 
     if (error || !data) {
-      return NextResponse.json({ error: "Failed to save report." }, { status: 500 });
+      console.error("SUPABASE_INSERT_ERROR:", error);
+      return NextResponse.json(
+        { error: `Failed to save report: ${error?.message || "Unknown DB error"}` },
+        { status: 500 }
+      );
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://llm-cost-optimizer-gamma.vercel.app";
     const shareUrl = `${baseUrl}/r/${data.id}`;
 
     if (email && process.env.RESEND_API_KEY) {
-      await resend.emails.send({
-        from: "TokenTrim <onboarding@resend.dev>",
-        to: email,
-        subject: `Your LLM Cost Report: Save ${money(result.totals.annualSavings)}/year`,
-        html: `<p>Here is your shareable LLM optimization report:</p>
-               <p><a href="${shareUrl}">${shareUrl}</a></p>
-               <p>Current spend: ${money(result.totals.currentCost)}/mo → Optimized: ${money(result.totals.optimizedCost)}/mo.</p>`,
-      }).catch(() => {});
+      const resend = new Resend(process.env.RESEND_API_KEY);
+      await resend.emails
+        .send({
+          from: "TokenTrim <onboarding@resend.dev>",
+          to: email,
+          subject: `Your LLM Cost Report: Save ${money(result.totals.annualSavings)}/year`,
+          html: `<p>Here is your shareable LLM optimization report:</p>
+                 <p><a href="${shareUrl}">${shareUrl}</a></p>
+                 <p>Current spend: ${money(result.totals.currentCost)}/mo → Optimized: ${money(result.totals.optimizedCost)}/mo.</p>`,
+        })
+        .catch((e) => console.error("RESEND_ERROR:", e));
     }
 
     return NextResponse.json({ id: data.id, shareUrl });
-  } catch {
-    return NextResponse.json({ error: "Server error saving report." }, { status: 500 });
+  } catch (err) {
+    console.error("REPORTS_ROUTE_ERROR:", err);
+    const msg = err instanceof Error ? err.message : "Unknown error";
+    return NextResponse.json({ error: `Server error: ${msg}` }, { status: 500 });
   }
 }
