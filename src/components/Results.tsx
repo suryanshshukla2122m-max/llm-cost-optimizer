@@ -11,9 +11,9 @@ import type {
 } from "@/lib/engine/types";
 import { money } from "@/lib/format";
 import { TASK_LABELS } from "@/lib/workload";
+import LeadCapture from "./LeadCapture";
 
 const TIER_LABEL: Record<Tier, string> = { 3: "Frontier", 2: "Mid", 1: "Small" };
-
 const LEVERS: [keyof LeverSavings, string][] = [
   ["downgrade", "Model downgrade"],
   ["caching", "Prompt caching"],
@@ -58,7 +58,6 @@ function Verdict({ result }: { result: WorkloadResult }) {
       <Notice title="Honest take: there is very little to save here">
         Your estimated saving is under $50 a month, so we will not invent savings. Your setup
         looks efficient already.
-        {/* Day 5: replace this sentence with the "tell me when prices drop" signup form. */}
       </Notice>
     );
   }
@@ -75,7 +74,6 @@ function Verdict({ result }: { result: WorkloadResult }) {
       <Notice title="This is worth a conversation with Meterline">
         You could save about {money(totals.monthlySavings)} a month. Meterline&apos;s committed
         capacity and routing gateway can help you capture more of it.
-        {/* Day 5: add the "book a call" lead form here. */}
       </Notice>
     );
   }
@@ -85,9 +83,11 @@ function Verdict({ result }: { result: WorkloadResult }) {
 export default function Results({
   lines,
   result,
+  showLeadCapture = true,
 }: {
   lines: WorkloadLine[];
   result: WorkloadResult;
+  showLeadCapture?: boolean;
 }) {
   const { totals } = result;
   const maxLever = Math.max(...LEVERS.map(([key]) => totals.byLever[key]), 1);
@@ -242,7 +242,9 @@ export default function Results({
           Current spend assumes list prices with no caching or batch today. All maths is
           deterministic code; no AI is used to calculate savings.
         </p>
-      </details>sss
+      </details>
+
+      {showLeadCapture && <LeadCapture lines={lines} result={result} />}
     </section>
   );
 }

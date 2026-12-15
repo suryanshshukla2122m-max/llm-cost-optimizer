@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { MODELS } from "@/data/models";
 import { analyseWorkload } from "@/lib/engine";
@@ -15,10 +14,10 @@ import {
   newLine,
   workloadSchema,
 } from "@/lib/workload";
+import PlainEnglishIntake from "./PlainEnglishIntake";
 import Results from "./Results";
 
 const PROVIDERS = Array.from(new Set(MODELS.map((m) => m.provider)));
-
 const field =
   "w-full rounded-md border border-black/15 bg-white px-3 py-2 text-sm text-black dark:border-white/20 dark:bg-neutral-900 dark:text-white";
 const button =
@@ -35,13 +34,19 @@ function loadLines(): WorkloadLine[] {
       const parsed = workloadSchema.safeParse(JSON.parse(raw));
       if (parsed.success) return parsed.data;
     }
-  } catch {
-    // Corrupt or blocked storage: fall back to the default workload.
-  }
+  } catch {}
   return DEFAULT_LINES;
 }
 
-interface NumberFieldProps {
+function NumberField({
+  id,
+  label,
+  value,
+  max,
+  suffix,
+  hint,
+  onChange,
+}: {
   id: string;
   label: string;
   value: number;
@@ -49,9 +54,7 @@ interface NumberFieldProps {
   suffix?: string;
   hint?: string;
   onChange: (value: number) => void;
-}
-
-function NumberField({ id, label, value, max, suffix, hint, onChange }: NumberFieldProps) {
+}) {
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
@@ -77,13 +80,12 @@ function NumberField({ id, label, value, max, suffix, hint, onChange }: NumberFi
 
 export default function Calculator() {
   const [lines, setLines] = useState<WorkloadLine[]>(loadLines);
+  const [inferredNotes, setInferredNotes] = useState<string[]>([]);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
-    } catch {
-      // Storage unavailable (private mode or quota): the form still works.
-    }
+    } catch {}
   }, [lines]);
 
   const update = (id: string, patch: Partial<WorkloadLine>) =>
@@ -96,12 +98,36 @@ export default function Calculator() {
 
   return (
     <div>
+      <PlainEnglishIntake
+        onApply={(newLines, notes) => {
+          setLines(newLines);
+          setInferredNotes(notes);
+        }}
+      />
+      {inferredNotes.length > 0 && (
+        <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+          <p className="font-semibold">Review AI-estimated values before relying on the report:</p>
+          <ul className="mt-1 list-disc pl-5 text-xs opacity-90">
+            {inferredNotes.map((n, idx) => (
+              <li key={idx}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <section aria-labelledby="workload-heading">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 id="workload-heading" className="text-2xl font-semibold">
             Your workload
           </h2>
-          <button type="button" className={button} onClick={() => setLines(EXAMPLE_LINES)}>
+          <button
+            type="button"
+            className={button}
+            onClick={() => {
+              setLines(EXAMPLE_LINES);
+              setInferredNotes([]);
+            }}
+          >
             Load an example
           </button>
         </div>
@@ -213,6 +239,7 @@ export default function Calculator() {
                   onChange={(v) => update(line.id, { batchShare: v / 100 })}
                 />
               </div>
+
               <div className="mt-4 text-right">
                 <button
                   type="button"
