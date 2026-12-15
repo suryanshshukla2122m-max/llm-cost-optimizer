@@ -1,47 +1,69 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import type { Metadata } from "next";
 import Results from "@/components/Results";
 import { APP_NAME } from "@/lib/brand";
-import { money } from "@/lib/format";
 import type { WorkloadLine, WorkloadResult } from "@/lib/engine/types";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export default async function SharedReportPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const { data } = await supabase.from("reports").select("result").eq("id", id).single();
-  if (!data) return { title: `${APP_NAME} Report` };
-  const res = data.result as WorkloadResult;
-  const title = `Save ${money(res.totals.annualSavings)}/year on LLM APIs — ${APP_NAME}`;
-  return {
-    title,
-    description: `Monthly spend reduced from ${money(res.totals.currentCost)} to ${money(res.totals.optimizedCost)}.`,
-    openGraph: { title, images: [`/r/${id}/opengraph-image`] },
-    twitter: { card: "summary_large_image", title, images: [`/r/${id}/opengraph-image`] },
-  };
-}
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-export default async function SharedReportPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const { data } = await supabase.from("reports").select("workload, result").eq("id", id).single();
-  if (!data) notFound();
+  if (!supabaseUrl || !supabaseKey) return notFound();
+
+  const supabase = createClient(supabaseUrl, supabaseKey);
+  const { data, error } = await supabase
+    .from("reports")
+    .select("id, created_at, workload, result")
+    .eq("id", id)
+    .single();
+
+  if (error || !data) return notFound();
+
+  const lines = data.workload as WorkloadLine[];
+  const result = data.result as WorkloadResult;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <header className="mb-8">
-        <p className="text-sm font-semibold uppercase tracking-wide opacity-70">{APP_NAME} · Shared Report</p>
-        <h1 className="mt-2 text-3xl font-bold">LLM Cost Optimization Breakdown</h1>
-        <p className="mt-2 text-sm opacity-75">
-          Personal details are stripped from public links.{" "}
-        <Link href="/" className="underline font-medium">Run your own workload →</Link>
-        </p>
-      </header>
-      <Results lines={data.workload as WorkloadLine[]} result={data.result as WorkloadResult} showLeadCapture={false} />
-    </main>
+    <div className="min-h-screen bg-[#F8FAFC] bg-subtle-grid">
+      <nav className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 font-mono text-xs font-bold text-emerald-400">
+              TT
+            </div>
+            <span className="text-sm font-bold text-slate-950">{APP_NAME}</span>
+          </Link>
+          <Link
+            href="/"
+            className="rounded-lg bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+          >
+            Audit your own stack →
+          </Link>
+        </div>
+      </nav>
+
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
+              Shared Cost Audit · Personal details stripped
+            </span>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">
+              LLM Optimization Report
+            </h1>
+          </div>
+          <p className="font-mono text-xs text-slate-500">
+            Generated {new Date(data.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}
+          </p>
+        </header>
+
+        <Results lines={lines} result={result} showLeadCapture={false} />
+      </main>
+    </div>
   );
 }
