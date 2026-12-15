@@ -28,7 +28,7 @@ export default function PlainEnglishIntake({
     setLoading(true);
     setError(null);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8500);
+    const timer = setTimeout(() => controller.abort(), 20000);
 
     try {
       const res = await fetch("/api/intake", {
