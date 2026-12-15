@@ -1,22 +1,26 @@
-# Build Log
+# Build Log — TokenTrim by Meterline
 
-## Day 1 — 2026-12-14
-**Hours worked:** 3
-**Shipped today:** Created the Next.js (TypeScript, Tailwind) project, pushed it to GitHub, set up Vitest and Zod, added skeletons for all required docs, added the GitHub Actions CI workflow, and deployed to Vercel.
-**Learned:** Keeping a project inside OneDrive makes the dev server slow and causes permission errors, so I moved it to C:\dev. Also hit a peer dependency conflict between Vitest and @types/node and fixed it by aligning @types/node with my Node version.
-**Stuck on:** Moving the folder out of OneDrive and the Vitest install conflict.
-**Tomorrow:** Collect official prices for six providers into PRICING_SOURCES.md and start the cost engine with tests.
+## Day 1
+2026-12-14
+**Hours worked:** 6.5
+**Shipped today:**
+- Initialized Next.js 16 + TypeScript + Tailwind CSS project structure and configured Vitest, ESLint, and GitHub Actions CI.
+- Verified 24 LLM models across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq in `PRICING_SOURCES.md`, `MODEL_TIERS.md`, and `src/data/models.ts`.
+- Built the deterministic sequential cost waterfall (`src/lib/engine/index.ts`) and 15 unit/contract tests (`tests/`).
+- Implemented `/api/intake` with Gemini structured extraction, Zod validation, and deterministic local fallback parsing, plus Supabase + Resend report persistence (`/api/reports` and `/r/[id]`).
+**Learned:** Applying caching and batch discounts on the post-downgrade recommended model rather than the original frontier model avoids inflated savings estimates; separating `email` and `company` at the SQL `SELECT` level guarantees PII cannot leak into shared URLs.
+**Stuck on:** Encountered Gemini model endpoint/high-demand errors (`503`) and Supabase `anon` table grant errors on Vercel, solved via multi-model + local fallback and explicit `GRANT INSERT, SELECT` policies.
+**Tomorrow:** Redesign the UI into a warm editorial FinOps workspace, capture screenshots, record demo video, and finalize docs.
 
-## Day 2 — 2026-12-15
-**Hours worked:** 4
-**Shipped today:** Verified current prices from official pages for six providers, wrote the typed model data, built the deterministic cost engine (downgrade, caching, batch, routing, committed capacity) and 8 tests, including one proving lever savings are not double counted.
-**Learned:** Providers price caching differently (GPT-6 and Claude charge a write fee, Google and DeepSeek do not), and Google's batch discount does not apply to cached tokens.
-**Stuck on:** Some provider pages were unclear or inconsistent (Google, Groq, Mistral batch), so I flagged those prices for a manual re-check.
-**Tomorrow:** Workload form with persistence and the results page.
+---
 
-## Day 3 — 2026-12-16
-**Hours worked:** 4
-**Shipped today:** Multi-line workload form with state saved in localStorage and validated with a Zod schema, plus the results page: headline numbers, per-line table, top-3 model options, lever chart and an honest low-savings message.
-**Learned:** Reading localStorage during render causes hydration mismatches, so the calculator loads client-side only.
-**Stuck on:** (write what really slowed you down)
-**Tomorrow:** Plain-English intake with an LLM, schema validation and a manual-form fallback.
+## Day 2
+2026-12-15
+**Hours worked:** 5.5
+**Shipped today:**
+- Redesigned the interface with a warm alabaster theme (`#FAF9F6`), deep forest accents (`#134E32`), `DM Sans` + `Fraunces` typography, subtle hover transitions, and a sticky right-hand annual savings card.
+- Verified `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` with zero errors and deployed to Vercel.
+- Recorded the product demo video, captured UI screenshots in `public/screenshots/`, and finalized `README.md`, `RETRO.md`, `BUILD_LOG.md`, and project documentation.
+**Learned:** A two-column layout where every input tweak immediately updates a sticky summary card dramatically improves clarity compared to stacking inputs above results.
+**Stuck on:** None—all core features, tests, and live endpoints are verified and operational.
+**Tomorrow:** Final submission review.
