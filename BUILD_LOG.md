@@ -6,3 +6,10 @@
 **Learned:** Keeping a project inside OneDrive makes the dev server slow and causes permission errors, so I moved it to C:\dev. Also hit a peer dependency conflict between Vitest and @types/node and fixed it by aligning @types/node with my Node version.
 **Stuck on:** Moving the folder out of OneDrive and the Vitest install conflict.
 **Tomorrow:** Collect official prices for six providers into PRICING_SOURCES.md and start the cost engine with tests.
+
+## Day 2 — 2026-12-15
+**Hours worked:** 4
+**Shipped today:** Verified current prices from official pages for six providers, wrote the typed model data, built the deterministic cost engine (downgrade, caching, batch, routing, committed capacity) and 8 tests, including one proving lever savings are not double counted.
+**Learned:** Providers price caching differently (GPT-6 and Claude charge a write fee, Google and DeepSeek do not), and Google's batch discount does not apply to cached tokens.
+**Stuck on:** Some provider pages were unclear or inconsistent (Google, Groq, Mistral batch), so I flagged those prices for a manual re-check.
+**Tomorrow:** Workload form with persistence and the results page.
