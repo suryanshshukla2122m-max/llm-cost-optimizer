@@ -3,87 +3,53 @@ import { APP_NAME } from "@/lib/brand";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#F8FAFC] bg-subtle-grid">
-      {/* Top Product Navbar */}
-      <nav className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 font-mono text-xs font-bold text-emerald-400 shadow-xs">
-              TT
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1B18]">
+      {/* Minimal Top Bar */}
+      <header className="border-b border-[#E7E5DE] bg-[#FAF9F6]/90 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#134E32] text-sm font-bold text-[#FAF9F6]">
+              T
             </div>
-            <span className="text-sm font-bold tracking-tight text-slate-950">
-              {APP_NAME}
-            </span>
-            <span className="hidden rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500 sm:inline-block">
-              by Meterline
-            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-lg font-semibold tracking-tight text-[#1C1B18]">
+                {APP_NAME}
+              </span>
+              <span className="text-xs text-[#6E6B63]">by Meterline</span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
-            <span className="hidden items-center gap-1.5 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              24 models · Dec 2026 pricing
+          <div className="flex items-center gap-3 text-xs text-[#57544D]">
+            <span className="hidden rounded-full border border-[#E2DFD7] bg-white px-3 py-1 font-medium sm:inline-block">
+              24 models · Verified Dec 2026 pricing
             </span>
-            <a
-              href="#results-heading"
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-semibold text-slate-800 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
-            >
-              Jump to report ↓
-            </a>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        {/* Hero Section */}
-        <header className="mb-10 grid gap-6 border-b border-slate-200 pb-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-600" />
-              Deterministic Cost Audit · Zero Login Required
-            </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.12]">
-              Find out how much your LLM bill can shrink.
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Model your production traffic line by line. We compute exact monthly and annual
-              savings across model downgrades, prompt caching, batch windows, and easy-traffic
-              routing—with zero double-counting.
-            </p>
-          </div>
-
-          <div className="lg:col-span-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-              <p className="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                How the math works
-              </p>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-600">
-                <li className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-emerald-600">01</span>
-                  Official provider list rates verified Dec 2026
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-emerald-600">02</span>
-                  Sequential levers (no stacked double-counting)
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-emerald-600">03</span>
-                  100% deterministic code—zero AI in cost math
-                </li>
-              </ul>
-            </div>
-          </div>
-        </header>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
+        {/* Clean Editorial Intro */}
+        <div className="mb-10 max-w-3xl">
+          <p className="text-xs font-semibold tracking-widest text-[#134E32] uppercase">
+            LLM Cost &amp; Routing Audit
+          </p>
+          <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#1C1B18] sm:text-5xl sm:leading-[1.12]">
+            See how much your LLM bill can shrink.
+          </h1>
+          <p className="mt-3.5 text-base leading-relaxed text-[#57544D] sm:text-lg">
+            Enter your models and monthly traffic—or paste a quick description—to get a clear,
+            line-by-line savings plan with zero double-counting.
+          </p>
+        </div>
 
         <CalculatorLoader />
 
-        <footer className="mt-20 border-t border-slate-200 pt-8">
-          <div className="flex flex-col justify-between gap-4 text-xs text-slate-500 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-slate-700">{APP_NAME}</span>
-              <span>·</span>
-              <span>Prices checked 2026-12-15 from official provider rate cards.</span>
-            </div>
+        <footer className="mt-20 border-t border-[#E7E5DE] pt-8 text-xs text-[#78746B]">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <p>
+              <strong className="font-semibold text-[#3F3D37]">{APP_NAME}</strong> · Official
+              provider rates checked Dec 15, 2026. Deterministic math—no AI used in cost figures.
+            </p>
             <p>Meterline is a fictional company created for this assignment.</p>
           </div>
         </footer>

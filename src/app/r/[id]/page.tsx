@@ -29,38 +29,38 @@ export default async function SharedReportPage({
   const result = data.result as WorkloadResult;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] bg-subtle-grid">
-      <nav className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1B18]">
+      <header className="border-b border-[#E7E5DE] bg-[#FAF9F6]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 font-mono text-xs font-bold text-emerald-400">
-              TT
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#134E32] text-sm font-bold text-[#FAF9F6]">
+              T
             </div>
-            <span className="text-sm font-bold text-slate-950">{APP_NAME}</span>
+            <span className="font-serif text-lg font-semibold text-[#1C1B18]">{APP_NAME}</span>
           </Link>
           <Link
             href="/"
-            className="rounded-lg bg-slate-950 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            className="rounded-xl bg-[#1C1B18] px-4 py-2 text-xs font-semibold text-[#FAF9F6] transition hover:bg-[#33312C]"
           >
-            Audit your own stack →
+            Calculate your own stack →
           </Link>
         </div>
-      </nav>
+      </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
-              Shared Cost Audit · Personal details stripped
+            <span className="rounded-full border border-[#E2DFD7] bg-white px-3 py-1 text-xs font-medium text-[#57544D]">
+              Shared Cost Audit · Personal info stripped
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">
+            <h1 className="mt-3 font-serif text-3xl font-semibold text-[#1C1B18]">
               LLM Optimization Report
             </h1>
           </div>
-          <p className="font-mono text-xs text-slate-500">
+          <p className="text-xs text-[#78746B]">
             Generated {new Date(data.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}
           </p>
-        </header>
+        </div>
 
         <Results lines={lines} result={result} showLeadCapture={false} />
       </main>

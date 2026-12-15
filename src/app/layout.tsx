@@ -1,31 +1,31 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-serif",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "TokenTrim by Meterline — Deterministic LLM Cost Optimizer",
+  title: "TokenTrim by Meterline — LLM Spend & Savings Calculator",
   description:
-    "Audit your LLM API spend across OpenAI, Anthropic, Google, Mistral, DeepSeek, and Groq. Deterministic savings from model downgrades, caching, batching, and routing.",
+    "Model your production LLM traffic and see exact monthly and annual savings across model tiers, prompt caching, batch windows, and routing.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-950">
+    <html lang="en" className={`${dmSans.variable} ${fraunces.variable}`}>
+      <body className="min-h-screen bg-[#FAF9F6] font-sans text-[#1C1B18] antialiased selection:bg-[#D8EFE2] selection:text-[#0B3B24]">
         {children}
       </body>
     </html>
