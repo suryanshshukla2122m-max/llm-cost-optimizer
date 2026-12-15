@@ -18,10 +18,11 @@ let cachedModelId: string | null = null;
 async function resolveFlashModel(): Promise<string> {
   if (cachedModelId) return cachedModelId;
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+    { signal: AbortSignal.timeout(4000) }
   );
   if (!res.ok) {
-    throw new Error(`Model list failed (${res.status}): ${await res.text()}`);
+    throw new Error(`Model list failed (${res.status})`);
   }
   const data = (await res.json()) as {
     models?: { name: string; supportedGenerationMethods?: string[] }[];
@@ -36,7 +37,7 @@ async function resolveFlashModel(): Promise<string> {
       !m.name.includes("robotics")
   );
   const flash =
-    valid.find((m) => m.name.includes("flash") && !m.name.includes("lite")) ||
+    valid.find((m) => m.name.includes("flash-lite")) ||
     valid.find((m) => m.name.includes("flash")) ||
     valid[0];
   if (!flash) {
@@ -100,11 +101,12 @@ Map models ONLY to these exact IDs: ${validIds}. If unsure, default to "gpt-4o".
 Estimate reasonable token counts if not explicitly stated (e.g., short chat = 500 input / 150 output, long system prompt = 3000 input, tagging = 20 output).
 List every field name you had to guess/estimate in "inferredFields" (e.g., ["inputTokens", "outputTokens", "cachedPrefixShare"]).`;
 
-    const response = await ai.models.generateContent({
+    const generatePromise = ai.models.generateContent({
       model: modelName,
       contents: promptText,
       config: {
         systemInstruction: systemPrompt,
+        thinkingConfig: { thinkingBudget: 0 },
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -149,6 +151,11 @@ List every field name you had to guess/estimate in "inferredFields" (e.g., ["inp
       },
     });
 
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("AI request timed out after 8s")), 8000)
+    );
+
+    const response = await Promise.race([generatePromise, timeoutPromise]);
     const rawJson = JSON.parse(response.text || "{}");
     const parsed = intakeResponseSchema.safeParse(rawJson);
 
@@ -164,7 +171,7 @@ List every field name you had to guess/estimate in "inferredFields" (e.g., ["inp
     console.error("INTAKE_ERROR:", err);
     const msg = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(
-      { error: `AI intake failed: ${msg}. Please use the manual form below.` },
+      { error: `AI intake unavailable (${msg}). Please use the manual form below.` },
       { status: 500 }
     );
   }
