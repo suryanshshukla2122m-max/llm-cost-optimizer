@@ -25,7 +25,7 @@ function localFallbackExtract(text: string) {
 
   const segments = clauses.length > 0 ? clauses : [text];
 
-  const lines = segments.slice(0, 5).map((seg) => {
+  return segments.slice(0, 5).map((seg) => {
     const lower = seg.toLowerCase();
     const inferredFields: string[] = [];
 
@@ -50,8 +50,9 @@ function localFallbackExtract(text: string) {
     else if (/rag|search|qa|q&a|doc|knowledge/.test(lower)) task = "rag";
     else if (/agent|workflow|multi-step/.test(lower)) task = "agentic";
 
-    const volMatch = lower.match(/(\d+(?:\.\d+)?\s*[km]?)\s*(?:chats?|requests?|tickets?|queries|calls?|messages?|prompts?)/i)
-      || lower.match(/(\d+(?:\.\d+)?\s*[km])\b/i);
+    const volMatch =
+      lower.match(/(\d+(?:\.\d+)?\s*[km]?)\s*(?:chats?|requests?|tickets?|queries|calls?|messages?|prompts?)/i) ||
+      lower.match(/(\d+(?:\.\d+)?\s*[km])\b/i);
     const requestsPerMonth = volMatch ? parseCount(volMatch[1]) : 25_000;
     if (!volMatch) inferredFields.push("requestsPerMonth");
 
@@ -81,8 +82,31 @@ function localFallbackExtract(text: string) {
       inferredFields,
     };
   });
+}
 
-  return lines;
+async function tryGeminiModel(model: string, systemPrompt: string, promptText: string) {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(7000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: [{ text: promptText }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+          maxOutputTokens: 600,
+        },
+      }),
+    }
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+  const parsed = intakeResponseSchema.safeParse(JSON.parse(rawText));
+  return parsed.success ? parsed.data.lines : null;
 }
 
 export async function POST(req: Request) {
@@ -95,7 +119,7 @@ export async function POST(req: Request) {
       record.count = 0;
       record.resetAt = now + 60_000;
     }
-    if (record.count >= 10) {
+    if (record.count >= 15) {
       return NextResponse.json(
         { error: "Too many requests. Please wait a minute or fill the form manually." },
         { status: 429 }
@@ -124,46 +148,20 @@ export async function POST(req: Request) {
 
     dailyRequests++;
     const validIds = MODELS.map((m) => `${m.id} (${m.name})`).join(", ");
-
     const systemPrompt = `Extract LLM workload lines from the user's description and return ONLY valid JSON matching:
 {"lines":[{"modelId":"string","requestsPerMonth":number,"inputTokens":number,"outputTokens":number,"task":"chat|classification|summarisation|code|rag|agentic","quality":"frontier|good_enough|cheapest","cachedPrefixShare":number,"batchShare":number,"inferredFields":["string"]}]}
 Map models ONLY to these exact IDs: ${validIds}. If unsure, default to "gpt-4o".
 Estimate reasonable token counts if not stated (short chat = 500 input / 150 output, long system prompt = 3000 input, tagging = 20 output).
 List every field name you had to estimate in "inferredFields".`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(18000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: promptText }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.1,
-            maxOutputTokens: 600,
-          },
-        }),
-      }
-    );
+    const lines =
+      (await tryGeminiModel("gemini-3.5-flash-lite", systemPrompt, promptText)) ||
+      (await tryGeminiModel("gemini-3.5-flash", systemPrompt, promptText)) ||
+      localFallbackExtract(promptText);
 
-    if (!res.ok) {
-      return NextResponse.json({ lines: localFallbackExtract(promptText) });
-    }
-
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = intakeResponseSchema.safeParse(JSON.parse(rawText));
-
-    if (!parsed.success) {
-      return NextResponse.json({ lines: localFallbackExtract(promptText) });
-    }
-
-    return NextResponse.json({ lines: parsed.data.lines });
+    return NextResponse.json({ lines });
   } catch (err) {
-    console.error("INTAKE_FALLBACK_USED:", err);
+    console.error("INTAKE_RECOVERED:", err);
     if (promptText) {
       return NextResponse.json({ lines: localFallbackExtract(promptText) });
     }
