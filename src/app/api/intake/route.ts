@@ -1,51 +1,13 @@
 import { NextResponse } from "next/server";
-import { GoogleGenAI, Type } from "@google/genai";
 import { MODELS } from "@/data/models";
 import { intakeResponseSchema } from "@/lib/intake/schema";
 
 const apiKey = process.env.GEMINI_API_KEY || "";
-const ai = new GoogleGenAI({
-  apiKey,
-  httpOptions: { apiVersion: "v1beta" },
-});
 
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 let dailyRequests = 0;
 let dayStart = Date.now();
 const MAX_DAILY_REQUESTS = 2000;
-let cachedModelId: string | null = null;
-
-async function resolveFlashModel(): Promise<string> {
-  if (cachedModelId) return cachedModelId;
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-    { signal: AbortSignal.timeout(4000) }
-  );
-  if (!res.ok) {
-    throw new Error(`Model list failed (${res.status})`);
-  }
-  const data = (await res.json()) as {
-    models?: { name: string; supportedGenerationMethods?: string[] }[];
-  };
-  const valid = (data.models || []).filter(
-    (m) =>
-      m.supportedGenerationMethods?.includes("generateContent") &&
-      !m.name.includes("tts") &&
-      !m.name.includes("audio") &&
-      !m.name.includes("image") &&
-      !m.name.includes("embedding") &&
-      !m.name.includes("robotics")
-  );
-  const flash =
-    valid.find((m) => m.name.includes("flash-lite")) ||
-    valid.find((m) => m.name.includes("flash")) ||
-    valid[0];
-  if (!flash) {
-    throw new Error("No text Gemini model available for this API key.");
-  }
-  cachedModelId = flash.name.replace(/^models\//, "");
-  return cachedModelId;
-}
 
 export async function POST(req: Request) {
   try {
@@ -93,71 +55,39 @@ export async function POST(req: Request) {
     }
 
     dailyRequests++;
-    const modelName = await resolveFlashModel();
     const validIds = MODELS.map((m) => `${m.id} (${m.name})`).join(", ");
 
-    const systemPrompt = `Extract LLM workload lines from the user's description.
+    const systemPrompt = `Extract LLM workload lines from the user's description and return ONLY valid JSON matching:
+{"lines":[{"modelId":"string","requestsPerMonth":number,"inputTokens":number,"outputTokens":number,"task":"chat|classification|summarisation|code|rag|agentic","quality":"frontier|good_enough|cheapest","cachedPrefixShare":number,"batchShare":number,"inferredFields":["string"]}]}
 Map models ONLY to these exact IDs: ${validIds}. If unsure, default to "gpt-4o".
-Estimate reasonable token counts if not explicitly stated (e.g., short chat = 500 input / 150 output, long system prompt = 3000 input, tagging = 20 output).
-List every field name you had to guess/estimate in "inferredFields" (e.g., ["inputTokens", "outputTokens", "cachedPrefixShare"]).`;
+Estimate reasonable token counts if not stated (short chat = 500 input / 150 output, long system prompt = 3000 input, tagging = 20 output).
+List every field name you had to estimate in "inferredFields".`;
 
-    const generatePromise = ai.models.generateContent({
-      model: modelName,
-      contents: promptText,
-      config: {
-        systemInstruction: systemPrompt,
-        thinkingConfig: { thinkingBudget: 0 },
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            lines: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  modelId: { type: Type.STRING },
-                  requestsPerMonth: { type: Type.NUMBER },
-                  inputTokens: { type: Type.NUMBER },
-                  outputTokens: { type: Type.NUMBER },
-                  task: {
-                    type: Type.STRING,
-                    enum: ["chat", "classification", "summarisation", "code", "rag", "agentic"],
-                  },
-                  quality: {
-                    type: Type.STRING,
-                    enum: ["frontier", "good_enough", "cheapest"],
-                  },
-                  cachedPrefixShare: { type: Type.NUMBER },
-                  batchShare: { type: Type.NUMBER },
-                  inferredFields: { type: Type.ARRAY, items: { type: Type.STRING } },
-                },
-                required: [
-                  "modelId",
-                  "requestsPerMonth",
-                  "inputTokens",
-                  "outputTokens",
-                  "task",
-                  "quality",
-                  "cachedPrefixShare",
-                  "batchShare",
-                  "inferredFields",
-                ],
-              },
-            },
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(6500),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: promptText }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            thinkingConfig: { thinkingBudget: 0 },
           },
-          required: ["lines"],
-        },
-      },
-    });
-
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("AI request timed out after 8s")), 8000)
+        }),
+      }
     );
 
-    const response = await Promise.race([generatePromise, timeoutPromise]);
-    const rawJson = JSON.parse(response.text || "{}");
-    const parsed = intakeResponseSchema.safeParse(rawJson);
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Gemini API ${res.status}: ${errText.slice(0, 180)}`);
+    }
+
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+    const parsed = intakeResponseSchema.safeParse(JSON.parse(rawText));
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -169,7 +99,7 @@ List every field name you had to guess/estimate in "inferredFields" (e.g., ["inp
     return NextResponse.json({ lines: parsed.data.lines });
   } catch (err) {
     console.error("INTAKE_ERROR:", err);
-    const msg = err instanceof Error ? err.message : "Unknown error";
+    const msg = err instanceof Error ? err.message : "Request timed out";
     return NextResponse.json(
       { error: `AI intake unavailable (${msg}). Please use the manual form below.` },
       { status: 500 }
