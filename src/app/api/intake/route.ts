@@ -57,7 +57,7 @@ Estimate reasonable token counts if not explicitly stated (e.g., short chat = 50
 List every field name you had to guess/estimate in "inferredFields" (e.g., ["inputTokens", "outputTokens", "cachedPrefixShare"]).`;
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3-flash-preview",
       contents: promptText,
       config: {
         systemInstruction: systemPrompt,
@@ -100,9 +100,11 @@ List every field name you had to guess/estimate in "inferredFields" (e.g., ["inp
     }
 
     return NextResponse.json({ lines: parsed.data.lines });
-  } catch {
+  } catch (err) {
+    console.error("INTAKE_ERROR:", err);
+    const msg = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json(
-      { error: "AI intake is temporarily unavailable. Please use the manual form below." },
+      { error: `AI intake failed: ${msg}. Please use the manual form below.` },
       { status: 500 }
     );
   }
