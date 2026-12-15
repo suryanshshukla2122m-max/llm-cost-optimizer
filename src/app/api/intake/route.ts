@@ -3,7 +3,10 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { MODELS } from "@/data/models";
 import { intakeResponseSchema } from "@/lib/intake/schema";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: { apiVersion: "v1beta" },
+});
 
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 let dailyRequests = 0;
