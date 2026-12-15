@@ -26,15 +26,21 @@ async function resolveFlashModel(): Promise<string> {
   const data = (await res.json()) as {
     models?: { name: string; supportedGenerationMethods?: string[] }[];
   };
-  const valid = (data.models || []).filter((m) =>
-    m.supportedGenerationMethods?.includes("generateContent")
+  const valid = (data.models || []).filter(
+    (m) =>
+      m.supportedGenerationMethods?.includes("generateContent") &&
+      !m.name.includes("tts") &&
+      !m.name.includes("audio") &&
+      !m.name.includes("image") &&
+      !m.name.includes("embedding") &&
+      !m.name.includes("robotics")
   );
   const flash =
     valid.find((m) => m.name.includes("flash") && !m.name.includes("lite")) ||
     valid.find((m) => m.name.includes("flash")) ||
     valid[0];
   if (!flash) {
-    throw new Error("No generateContent-capable Gemini model available for this API key.");
+    throw new Error("No text Gemini model available for this API key.");
   }
   cachedModelId = flash.name.replace(/^models\//, "");
   return cachedModelId;
