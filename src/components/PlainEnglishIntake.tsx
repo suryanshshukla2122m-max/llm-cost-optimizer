@@ -75,7 +75,7 @@ export default function PlainEnglishIntake({
   }
 
   return (
-    <div className="mb-8 rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-[0_1px_3px_rgba(28,27,24,0.04)]">
+    <div className="animate-enter mb-8 rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-[0_1px_3px_rgba(28,27,24,0.04)] transition-all duration-200 hover:border-[#D4D0C5] hover:shadow-[0_6px_20px_rgba(28,27,24,0.05)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <label htmlFor="plain-intake" className="text-base font-semibold text-[#1C1B18]">
@@ -92,7 +92,7 @@ export default function PlainEnglishIntake({
               key={s.label}
               type="button"
               onClick={() => setText(s.text)}
-              className="rounded-full border border-[#E2DFD7] bg-[#FAF9F6] px-3 py-1 text-xs font-medium text-[#4A4740] transition hover:border-[#C9C4B8] hover:bg-[#F2EFE9]"
+              className="cursor-pointer rounded-full border border-[#E2DFD7] bg-[#FAF9F6] px-3 py-1 text-xs font-medium text-[#4A4740] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#134E32]/40 hover:bg-[#EFF8F3] hover:text-[#134E32] active:translate-y-0"
             >
               Sample: {s.label}
             </button>
@@ -107,7 +107,7 @@ export default function PlainEnglishIntake({
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder='e.g. "We run a support bot on GPT-4o, about 40k chats a month with a long system prompt, and a nightly job tagging 200k tickets."'
-        className="mt-3.5 w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] px-4 py-3 text-sm leading-relaxed text-[#1C1B18] placeholder:text-[#969288] transition focus:border-[#134E32] focus:bg-white focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none"
+        className="mt-3.5 w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] px-4 py-3 text-sm leading-relaxed text-[#1C1B18] placeholder:text-[#969288] transition-all duration-200 hover:border-[#C2BDB0] focus:border-[#134E32] focus:bg-white focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none"
       />
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -115,7 +115,7 @@ export default function PlainEnglishIntake({
           type="button"
           onClick={handleExtract}
           disabled={loading || !text.trim()}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#1C1B18] px-4 py-2 text-sm font-medium text-[#FAF9F6] transition hover:bg-[#33312C] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1C1B18] px-4 py-2 text-sm font-medium text-[#FAF9F6] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#134E32] hover:shadow-sm active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:bg-[#1C1B18]"
         >
           {loading ? (
             <>

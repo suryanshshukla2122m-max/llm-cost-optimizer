@@ -20,9 +20,9 @@ import Results from "./Results";
 
 const PROVIDERS = Array.from(new Set(MODELS.map((m) => m.provider)));
 const inputClass =
-  "w-full rounded-xl border border-[#DCD8CE] bg-white px-3.5 py-2.5 text-sm text-[#1C1B18] transition focus:border-[#134E32] focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none";
+  "w-full rounded-xl border border-[#DCD8CE] bg-white px-3.5 py-2.5 text-sm text-[#1C1B18] transition-all duration-200 hover:border-[#B9B3A5] focus:border-[#134E32] focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none";
 const secondaryBtn =
-  "rounded-xl border border-[#DCD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3D37] transition hover:border-[#BDB8AC] hover:bg-[#F5F3EE] disabled:cursor-not-allowed disabled:opacity-40";
+  "cursor-pointer rounded-xl border border-[#DCD8CE] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3D37] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#134E32]/50 hover:bg-[#EFF8F3] hover:text-[#134E32] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40";
 
 function clamp(n: number, min: number, max: number): number {
   return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : min;
@@ -57,8 +57,11 @@ function NumberField({
   onChange: (value: number) => void;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-xs font-medium text-[#4A4740]">
+    <div className="group">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-medium text-[#4A4740] transition-colors group-hover:text-[#1C1B18]"
+      >
         {label}
       </label>
       <div className="relative flex items-center">
@@ -120,7 +123,7 @@ export default function Calculator() {
           />
 
           {inferredNotes.length > 0 && (
-            <div className="mb-6 rounded-2xl border border-[#E5C98B] bg-[#FDF8EC] p-4 text-xs text-[#614712]">
+            <div className="animate-enter mb-6 rounded-2xl border border-[#E5C98B] bg-[#FDF8EC] p-4 text-xs text-[#614712] transition-all duration-200 hover:border-[#D4B063]">
               <div className="flex items-center justify-between gap-2">
                 <p className="font-semibold">
                   Please check these AI-estimated defaults before sharing:
@@ -128,7 +131,7 @@ export default function Calculator() {
                 <button
                   type="button"
                   onClick={() => setInferredNotes([])}
-                  className="font-semibold underline hover:text-[#3B2B09]"
+                  className="cursor-pointer font-semibold underline transition-colors hover:text-[#1C1B18]"
                 >
                   Dismiss
                 </button>
@@ -141,7 +144,7 @@ export default function Calculator() {
             </div>
           )}
 
-          <section aria-labelledby="workload-heading">
+          <section aria-labelledby="workload-heading" className="animate-enter-delay">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 id="workload-heading" className="font-serif text-2xl font-semibold text-[#1C1B18]">
@@ -169,18 +172,18 @@ export default function Calculator() {
                 return (
                   <fieldset
                     key={line.id}
-                    className="rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-[0_1px_3px_rgba(28,27,24,0.04)]"
+                    className="group/card rounded-2xl border border-[#E6E4DD] bg-white p-6 shadow-[0_1px_3px_rgba(28,27,24,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFCBC0] hover:shadow-[0_8px_24px_rgba(28,27,24,0.06)]"
                   >
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F0EEE8] pb-3.5">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F2EFE9] text-xs font-bold text-[#3F3D37]">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F2EFE9] text-xs font-bold text-[#3F3D37] transition-colors duration-200 group-hover/card:bg-[#134E32] group-hover/card:text-white">
                           {i + 1}
                         </span>
                         <legend className="text-sm font-semibold text-[#1C1B18]">
                           {TASK_LABELS[line.task]}
                         </legend>
                         {lineRes && (
-                          <span className="rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-medium text-[#57544D] tabular-nums">
+                          <span className="rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-xs font-medium text-[#57544D] tabular-nums transition-colors duration-200 group-hover/card:bg-[#EFF8F3] group-hover/card:text-[#134E32]">
                             Currently {money(lineRes.currentCost)}/mo
                           </span>
                         )}
@@ -188,7 +191,7 @@ export default function Calculator() {
 
                       <button
                         type="button"
-                        className="text-xs font-medium text-[#8A867C] transition hover:text-red-700 disabled:pointer-events-none disabled:opacity-30"
+                        className="cursor-pointer rounded-lg px-2 py-1 text-xs font-medium text-[#8A867C] transition-all duration-200 hover:bg-red-50 hover:text-red-700 disabled:pointer-events-none disabled:opacity-30"
                         disabled={lines.length === 1}
                         onClick={() => remove(line.id)}
                         aria-label={`Remove line ${i + 1}`}
@@ -207,7 +210,7 @@ export default function Calculator() {
                         </label>
                         <select
                           id={`${line.id}-model`}
-                          className={inputClass}
+                          className={`${inputClass} cursor-pointer`}
                           value={line.modelId}
                           onChange={(e) => update(line.id, { modelId: e.target.value })}
                         >
@@ -232,7 +235,7 @@ export default function Calculator() {
                         </label>
                         <select
                           id={`${line.id}-task`}
-                          className={inputClass}
+                          className={`${inputClass} cursor-pointer`}
                           value={line.task}
                           onChange={(e) => update(line.id, { task: e.target.value as TaskType })}
                         >
@@ -253,7 +256,7 @@ export default function Calculator() {
                         </label>
                         <select
                           id={`${line.id}-quality`}
-                          className={inputClass}
+                          className={`${inputClass} cursor-pointer`}
                           value={line.quality}
                           onChange={(e) => update(line.id, { quality: e.target.value as Quality })}
                         >
@@ -330,20 +333,20 @@ export default function Calculator() {
         </div>
 
         {/* Right Column: Sticky Live Summary Card */}
-        <aside className="lg:sticky lg:top-6 lg:col-span-4">
-          <div className="rounded-2xl border border-[#134E32]/20 bg-[#134E32] p-6 text-[#FAF9F6] shadow-sm">
+        <aside className="animate-enter-delay lg:sticky lg:top-20 lg:col-span-4">
+          <div className="rounded-2xl border border-[#134E32]/20 bg-[#134E32] p-6 text-[#FAF9F6] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#10422A] hover:shadow-[0_12px_30px_rgba(19,78,50,0.2)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold tracking-wider text-[#A3D9BE] uppercase">
                 Projected Annual Savings
               </span>
               {pctSaved > 0 && (
-                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white transition-transform duration-200 hover:scale-105">
                   -{pctSaved}%
                 </span>
               )}
             </div>
 
-            <p className="mt-3 font-serif text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+            <p className="mt-3 font-serif text-4xl font-semibold tracking-tight tabular-nums transition-all duration-200 sm:text-5xl">
               {money(totals.annualSavings)}
             </p>
             <p className="mt-1 text-xs text-[#CBEAD9]">
@@ -351,13 +354,13 @@ export default function Calculator() {
             </p>
 
             <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5">
-              <div>
+              <div className="rounded-xl p-2 transition-colors duration-200 hover:bg-white/5">
                 <p className="text-[11px] text-[#A3D9BE]">Current monthly</p>
                 <p className="mt-0.5 text-lg font-semibold tabular-nums">
                   {money(totals.currentCost)}
                 </p>
               </div>
-              <div>
+              <div className="rounded-xl p-2 transition-colors duration-200 hover:bg-white/5">
                 <p className="text-[11px] text-[#A3D9BE]">Optimised monthly</p>
                 <p className="mt-0.5 text-lg font-semibold tabular-nums">
                   {money(totals.optimizedCost)}
@@ -368,20 +371,20 @@ export default function Calculator() {
             <div className="mt-6 flex flex-col gap-2">
               <a
                 href="#results-heading"
-                className="block w-full rounded-xl bg-[#FAF9F6] py-2.5 text-center text-sm font-semibold text-[#134E32] transition hover:bg-white"
+                className="block w-full rounded-xl bg-[#FAF9F6] py-2.5 text-center text-sm font-semibold text-[#134E32] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-sm active:translate-y-0"
               >
                 See full breakdown ↓
               </a>
               <a
                 href="#share-report"
-                className="block w-full rounded-xl border border-white/25 py-2 text-center text-xs font-medium text-white transition hover:bg-white/10"
+                className="block w-full rounded-xl border border-white/25 py-2 text-center text-xs font-medium text-white transition-all duration-200 hover:border-white/50 hover:bg-white/10"
               >
                 Save or share report
               </a>
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-[#E6E4DD] bg-white p-5 text-xs text-[#57544D]">
+          <div className="mt-4 rounded-2xl border border-[#E6E4DD] bg-white p-5 text-xs text-[#57544D] transition-all duration-200 hover:border-[#D4D0C5]">
             <p className="font-semibold text-[#1C1B18]">Why this number is conservative</p>
             <p className="mt-1.5 leading-relaxed">
               Caching and batch discounts are calculated <em>after</em> switching to your

@@ -33,10 +33,10 @@ function Notice({
 }) {
   const styles =
     tone === "green"
-      ? "border-[#B9DEC9] bg-[#EFF8F3] text-[#113D27]"
-      : "border-[#E6E4DD] bg-white text-[#1C1B18]";
+      ? "border-[#B9DEC9] bg-[#EFF8F3] text-[#113D27] hover:border-[#8EC7A7]"
+      : "border-[#E6E4DD] bg-white text-[#1C1B18] hover:border-[#CFCBC0]";
   return (
-    <div className={`rounded-2xl border p-5 ${styles}`}>
+    <div className={`rounded-2xl border p-5 transition-colors duration-200 ${styles}`}>
       <h3 className="text-sm font-semibold">{title}</h3>
       <p className="mt-1 text-sm leading-relaxed opacity-90">{children}</p>
     </div>
@@ -104,19 +104,19 @@ export default function Results({
 
       {/* 3 Clean Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6">
+        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFCBC0] hover:shadow-[0_8px_20px_rgba(28,27,24,0.05)]">
           <p className="text-xs font-medium text-[#6E6B63]">Current monthly spend</p>
           <p className="mt-2 font-serif text-3xl font-semibold text-[#1C1B18] tabular-nums">
             {money(totals.currentCost)}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6">
+        <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFCBC0] hover:shadow-[0_8px_20px_rgba(28,27,24,0.05)]">
           <p className="text-xs font-medium text-[#6E6B63]">Optimised monthly spend</p>
           <p className="mt-2 font-serif text-3xl font-semibold text-[#1C1B18] tabular-nums">
             {money(totals.optimizedCost)}
           </p>
         </div>
-        <div className="rounded-2xl border border-[#B9DEC9] bg-[#EFF8F3] p-6">
+        <div className="rounded-2xl border border-[#B9DEC9] bg-[#EFF8F3] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#134E32]/40 hover:bg-[#E4F4EB] hover:shadow-[0_8px_20px_rgba(19,78,50,0.08)]">
           <p className="text-xs font-semibold text-[#134E32]">Potential annual savings</p>
           <p className="mt-2 font-serif text-3xl font-semibold text-[#0F4229] tabular-nums">
             {money(totals.annualSavings)}
@@ -127,7 +127,7 @@ export default function Results({
       <Verdict result={result} />
 
       {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white">
+      <div className="overflow-hidden rounded-2xl border border-[#E6E4DD] bg-white transition-colors duration-200 hover:border-[#D4D0C5]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <caption className="sr-only">
@@ -143,7 +143,10 @@ export default function Results({
             </thead>
             <tbody className="divide-y divide-[#F0EEE8]">
               {result.lines.map((r, i) => (
-                <tr key={r.lineId} className="align-top">
+                <tr
+                  key={r.lineId}
+                  className="align-top transition-colors duration-150 hover:bg-[#FAF9F6]"
+                >
                   <th scope="row" className="px-6 py-4 font-semibold text-[#1C1B18]">
                     {i + 1}. {TASK_LABELS[lines[i].task]}
                   </th>
@@ -193,10 +196,10 @@ export default function Results({
                 {r.options.map((o, idx) => (
                   <li
                     key={o.model.id}
-                    className={`rounded-2xl border p-5 text-sm ${
+                    className={`rounded-2xl border p-5 text-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_25px_rgba(28,27,24,0.06)] ${
                       idx === 0
-                        ? "border-[#134E32]/40 bg-white shadow-[0_2px_8px_rgba(19,78,50,0.06)]"
-                        : "border-[#E6E4DD] bg-white"
+                        ? "border-[#134E32]/40 bg-white shadow-[0_2px_8px_rgba(19,78,50,0.06)] hover:border-[#134E32]"
+                        : "border-[#E6E4DD] bg-white hover:border-[#C2BDB0]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -228,7 +231,7 @@ export default function Results({
       </div>
 
       {/* Savings Levers */}
-      <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6">
+      <div className="rounded-2xl border border-[#E6E4DD] bg-white p-6 transition-colors duration-200 hover:border-[#D4D0C5]">
         <h3 className="mb-4 font-serif text-xl font-semibold text-[#1C1B18]">
           Where the savings come from
         </h3>
@@ -237,19 +240,24 @@ export default function Results({
             const val = totals.byLever[key];
             const widthPct = val > 0 ? Math.max((val / maxLever) * 100, 2) : 0;
             return (
-              <li key={key}>
+              <li
+                key={key}
+                className="group/lever rounded-xl p-2 -mx-2 transition-colors duration-150 hover:bg-[#FAF9F6]"
+              >
                 <div className="flex items-baseline justify-between gap-2 text-sm">
                   <div>
-                    <span className="font-medium text-[#1C1B18]">{label}</span>
+                    <span className="font-medium text-[#1C1B18] transition-colors group-hover/lever:text-[#134E32]">
+                      {label}
+                    </span>
                     <span className="ml-2 hidden text-xs text-[#78746B] sm:inline">{desc}</span>
                   </div>
                   <span className="font-semibold text-[#1C1B18] tabular-nums">
                     {money(val)} / month
                   </span>
                 </div>
-                <div aria-hidden="true" className="mt-1.5 h-2 rounded-full bg-[#F0EEE8]">
+                <div aria-hidden="true" className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#F0EEE8]">
                   <div
-                    className="h-2 rounded-full bg-[#134E32] transition-all duration-300"
+                    className="h-2 rounded-full bg-[#134E32] transition-all duration-500 ease-out group-hover/lever:bg-[#1A6B45]"
                     style={{ width: `${widthPct}%` }}
                   />
                 </div>
@@ -260,8 +268,8 @@ export default function Results({
       </div>
 
       {/* Methodology */}
-      <details className="rounded-2xl border border-[#E6E4DD] bg-white p-5 text-sm">
-        <summary className="cursor-pointer font-semibold text-[#1C1B18]">
+      <details className="group rounded-2xl border border-[#E6E4DD] bg-white p-5 text-sm transition-colors duration-200 hover:border-[#CFCBC0]">
+        <summary className="cursor-pointer font-semibold text-[#1C1B18] transition-colors group-hover:text-[#134E32]">
           How we calculate this
         </summary>
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-[#57544D]">

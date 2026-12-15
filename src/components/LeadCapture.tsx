@@ -21,7 +21,7 @@ export default function LeadCapture({
   const isLow = result.verdict === "low";
   const isHigh = result.verdict === "high";
   const inputStyle =
-    "w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#969288] transition focus:border-[#134E32] focus:bg-white focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none";
+    "w-full rounded-xl border border-[#DCD8CE] bg-[#FAF9F6] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#969288] transition-all duration-200 hover:border-[#B9B3A5] focus:border-[#134E32] focus:bg-white focus:ring-2 focus:ring-[#134E32]/15 focus:outline-none";
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -60,7 +60,10 @@ export default function LeadCapture({
   }
 
   return (
-    <div id="share-report" className="mt-10 rounded-2xl border border-[#E6E4DD] bg-white p-6 sm:p-8">
+    <div
+      id="share-report"
+      className="mt-10 rounded-2xl border border-[#E6E4DD] bg-white p-6 transition-colors duration-200 hover:border-[#D4D0C5] sm:p-8"
+    >
       <div className="max-w-2xl">
         <h3 className="font-serif text-2xl font-semibold text-[#1C1B18]">
           {isLow
@@ -113,7 +116,7 @@ export default function LeadCapture({
           <select
             value={spendBand}
             onChange={(e) => setSpendBand(e.target.value)}
-            className={inputStyle}
+            className={`${inputStyle} cursor-pointer`}
           >
             <option value="Under $1k/mo">Under $1k / mo</option>
             <option value="$1k - $10k/mo">$1k – $10k / mo</option>
@@ -126,7 +129,7 @@ export default function LeadCapture({
           <button
             type="submit"
             disabled={loading}
-            className="rounded-xl bg-[#134E32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0E3B25] disabled:opacity-50"
+            className="cursor-pointer rounded-xl bg-[#134E32] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#196642] hover:shadow-md active:translate-y-0 active:scale-[0.98] disabled:opacity-50"
           >
             {loading
               ? "Saving report..."
@@ -140,19 +143,19 @@ export default function LeadCapture({
       {msg && <p className="mt-4 text-sm font-medium text-[#134E32]">{msg}</p>}
 
       {shareUrl && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-4 py-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E4DD] bg-[#FAF9F6] px-4 py-3 transition-colors hover:border-[#134E32]/40">
           <a
             href={shareUrl}
             target="_blank"
             rel="noreferrer"
-            className="truncate text-xs font-medium text-[#1C1B18] underline hover:text-[#134E32]"
+            className="truncate text-xs font-medium text-[#1C1B18] underline transition-colors hover:text-[#134E32]"
           >
             {shareUrl}
           </a>
           <button
             type="button"
             onClick={copyLink}
-            className="shrink-0 rounded-lg border border-[#DCD8CE] bg-white px-3 py-1.5 text-xs font-semibold text-[#3F3D37] transition hover:bg-[#F2EFE9]"
+            className="shrink-0 cursor-pointer rounded-lg border border-[#DCD8CE] bg-white px-3 py-1.5 text-xs font-semibold text-[#3F3D37] transition-all duration-200 hover:border-[#134E32] hover:bg-[#134E32] hover:text-white active:scale-[0.97]"
           >
             {copied ? "Copied ✓" : "Copy link"}
           </button>

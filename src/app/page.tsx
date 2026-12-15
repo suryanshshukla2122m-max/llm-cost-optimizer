@@ -5,22 +5,23 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1C1B18]">
       {/* Minimal Top Bar */}
-      <header className="border-b border-[#E7E5DE] bg-[#FAF9F6]/90 backdrop-blur-sm">
+      <header className="sticky top-0 z-30 border-b border-[#E7E5DE] bg-[#FAF9F6]/90 backdrop-blur-md transition-colors duration-200">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#134E32] text-sm font-bold text-[#FAF9F6]">
+          <a href="#" className="group flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#134E32] text-sm font-bold text-[#FAF9F6] transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#196642]">
               T
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="font-serif text-lg font-semibold tracking-tight text-[#1C1B18]">
+              <span className="font-serif text-lg font-semibold tracking-tight text-[#1C1B18] transition-colors group-hover:text-[#134E32]">
                 {APP_NAME}
               </span>
               <span className="text-xs text-[#6E6B63]">by Meterline</span>
             </div>
-          </div>
+          </a>
 
           <div className="flex items-center gap-3 text-xs text-[#57544D]">
-            <span className="hidden rounded-full border border-[#E2DFD7] bg-white px-3 py-1 font-medium sm:inline-block">
+            <span className="hidden items-center gap-2 rounded-full border border-[#E2DFD7] bg-white px-3.5 py-1 font-medium transition-all duration-200 hover:border-[#134E32]/40 hover:bg-[#EFF8F3] hover:text-[#134E32] sm:inline-flex">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#134E32]" />
               24 models · Verified Dec 2026 pricing
             </span>
           </div>
@@ -29,7 +30,7 @@ export default function Home() {
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-10 lg:py-12">
         {/* Clean Editorial Intro */}
-        <div className="mb-10 max-w-3xl">
+        <div className="animate-enter mb-10 max-w-3xl">
           <p className="text-xs font-semibold tracking-widest text-[#134E32] uppercase">
             LLM Cost &amp; Routing Audit
           </p>
